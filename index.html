@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FeedbackOS — AI-Powered Feedback Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,900;1,900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Self-host Munika Black Italic + Minigap Medium here (drop .woff2 into public/fonts/); fallbacks applied below */
+    @font-face {
+      font-family: "Munika";
+      src:
+        url("./public/fonts/Munika-BlackItalic.woff2") format("woff2"),
+        local("Munika Black Italic"),
+        local("Munika-BlackItalic");
+      font-weight: 900;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Minigap";
+      src:
+        url("./public/fonts/Minigap-Medium.woff2") format("woff2"),
+        local("Minigap Medium"),
+        local("Minigap-Medium");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --text-dark: #0f1117;
+      --ivory: #f9fbe7;
+      --oxford-blue: #0a1c3a;
+      --poly-green: #144429;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Minigap", "DM Sans", system-ui, sans-serif;
+      font-weight: 500;
+      color: var(--ivory);
+      background: #ffffff;
+      overflow-x: hidden;
+    }
+
+    section {
+      height: 100vh;
+      width: 100%;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+    }
+
+    .site-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 20px 6vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .site-nav.scrolled {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ivory);
+    }
+
+    /* Softer silhouette so the mark doesn’t feel “sharp-cornered” on the asset */
+    .logo-mark {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 40%;
+      overflow: hidden;
+      box-shadow:
+        inset 0 0 0 1px rgba(249, 251, 231, 0.12),
+        0 2px 10px rgba(0, 0, 0, 0.12);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .logo-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: inherit;
+      image-rendering: auto;
+      transform: translateZ(0);
+    }
+
+    .wordmark {
+      font-family: "Munika", "Playfair Display", Georgia, serif;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0;
+      color: var(--ivory);
+      line-height: 1;
+    }
+
+    .brand-name.wordmark {
+      font-size: clamp(1.5rem, 2.85vw, 2rem);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(249, 251, 231, 0.82);
+      text-decoration: none;
+      font-weight: 500;
+      padding-bottom: 2px;
+      border-bottom: 1px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      border-color: rgba(249, 251, 231, 0.85);
+      color: var(--ivory);
+    }
+
+    .hero {
+      background: url("./public/meadow-hero.png") center/cover no-repeat;
+      color: var(--ivory);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-inner {
+      width: min(1100px, 92vw);
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12vh 0 8vh;
+    }
+
+    .hero-copy {
+      text-align: center;
+      max-width: 760px;
+      margin-top: 2vh;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.8s ease;
+    }
+
+    .hero-copy.revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 8px 16px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(249, 251, 231, 0.95);
+    }
+
+    .line-one {
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 8px;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .line-two {
+      font-size: clamp(2rem, 4.4vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1.1;
+      margin-bottom: 14px;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .line-two .emphasis {
+      font-family: inherit;
+      font-weight: 800;
+      font-style: normal;
+      color: var(--ivory);
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: rgba(249, 251, 231, 0.78);
+    }
+
+    .hero-card {
+      width: 72%;
+      max-width: 860px;
+      min-width: 300px;
+      border-radius: 24px;
+      padding: 28px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 32px rgba(0, 0, 0, 0.12);
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      align-items: stretch;
+      margin-bottom: 3.5vh;
+      opacity: 0;
+      transform: scale(0.97);
+      transition: all 0.6s ease;
+    }
+
+    .hero-card.revealed {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .identity-col {
+      padding-right: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .hero-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero-brand .logo-mark {
+      width: 44px;
+      height: 44px;
+    }
+
+    .hero-brand-name.wordmark {
+      font-size: clamp(1.6rem, 3.2vw, 2rem);
+      line-height: 1;
+    }
+
+    .hero-tagline {
+      color: rgba(249, 251, 231, 0.62);
+      font-size: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: var(--ivory);
+      opacity: 0;
+      transform: translateX(-8px);
+      transition: all 0.4s ease;
+    }
+
+    .pill.revealed {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .stats-col {
+      border-left: 1px solid rgba(255, 255, 255, 0.15);
+      padding-left: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ivory);
+      line-height: 1;
+    }
+
+    .stat-label {
+      color: rgba(249, 251, 231, 0.52);
+      font-size: 12px;
+    }
+
+    .scroll-indicator {
+      position: absolute;
+      left: 50%;
+      bottom: 26px;
+      transform: translateX(-50%);
+      color: rgba(249, 251, 231, 0.78);
+      font-size: 28px;
+      animation: bounce 1.8s infinite;
+      user-select: none;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {
+        transform: translateX(-50%) translateY(0);
+        opacity: 0.6;
+      }
+      40% {
+        transform: translateX(-50%) translateY(-8px);
+        opacity: 1;
+      }
+      60% {
+        transform: translateX(-50%) translateY(-3px);
+        opacity: 0.85;
+      }
+    }
+
+    .about {
+      background: var(--oxford-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 24px;
+      color: var(--ivory);
+    }
+
+    .about-inner {
+      width: min(920px, 100%);
+      max-width: 920px;
+      text-align: center;
+    }
+
+    .about-intro {
+      font-size: clamp(1.75rem, 3.5vw, 2.65rem);
+      font-weight: 700;
+      line-height: 1.22;
+      margin-bottom: 1.75rem;
+      max-width: 38rem;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .about-body {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      color: rgba(249, 251, 231, 0.86);
+      line-height: 1.76;
+      font-size: 1.0625rem;
+      font-weight: 500;
+      text-align: left;
+    }
+
+    .about-body:last-of-type {
+      margin-bottom: 32px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    button:hover,
+    .btn:hover,
+    .cta-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Section 2 (Oxford): calm primary — ivory-tinted glass */
+    .cta-btn {
+      background: rgba(249, 251, 231, 0.1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--ivory);
+      border-radius: 999px;
+      padding: 13px 36px;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      border: 1px solid rgba(249, 251, 231, 0.22);
+      box-shadow:
+        0 4px 20px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(249, 251, 231, 0.12);
+    }
+
+    /* Section 3 (Cal Poly green): demo CTA — same glass language */
+    .cta-btn-demo {
+      background: rgba(249, 251, 231, 0.1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--ivory);
+      border: 1px solid rgba(249, 251, 231, 0.24);
+      box-shadow:
+        0 4px 22px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(249, 251, 231, 0.15);
+    }
+
+    .cta-sub {
+      margin-top: 12px;
+      color: rgba(249, 251, 231, 0.62);
+      font-size: 13px;
+    }
+
+    .pricing {
+      background: var(--poly-green);
+      color: var(--ivory);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 76px 24px 0;
+    }
+
+    .pricing-wrap {
+      width: min(1080px, 100%);
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .pricing h2 {
+      font-size: clamp(1.8rem, 3vw, 32px);
+      margin-bottom: 24px;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .pricing-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 32px 24px;
+      text-align: left;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .pricing-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .pricing-card h4 {
+      font-size: 1.2rem;
+      margin-bottom: 8px;
+    }
+
+    .price {
+      font-size: 1.7rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .pricing-card p {
+      color: rgba(249, 251, 231, 0.76);
+      line-height: 1.5;
+      font-size: 0.94rem;
+      min-height: 74px;
+      margin-bottom: 16px;
+    }
+
+    .popular {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .popular-badge {
+      position: absolute;
+      top: -12px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: var(--ivory);
+      border-radius: 999px;
+      font-size: 11px;
+      padding: 5px 10px;
+      font-weight: 600;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      border-radius: 999px;
+      padding: 11px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.015em;
+      transition: all 0.3s ease;
+      width: 100%;
+      max-width: 200px;
+    }
+
+    .btn-ghost {
+      background: rgba(249, 251, 231, 0.07);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(249, 251, 231, 0.2);
+      color: rgba(249, 251, 231, 0.95);
+    }
+
+    .btn-accent {
+      background: rgba(249, 251, 231, 0.13);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--ivory);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .demo-block {
+      margin: 10px auto 26px;
+      text-align: center;
+    }
+
+    .demo-block h3 {
+      font-size: 1.35rem;
+      margin-bottom: 8px;
+    }
+
+    .demo-block p {
+      color: rgba(249, 251, 231, 0.72);
+      margin-bottom: 14px;
+    }
+
+    .footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 26px 0 18px;
+      margin-top: auto;
+    }
+
+    .footer-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: center;
+      text-align: left;
+    }
+
+    .footer-col p,
+    .footer-col a {
+      color: rgba(249, 251, 231, 0.82);
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .footer-col.center {
+      text-align: center;
+    }
+
+    .footer-col.right {
+      text-align: right;
+    }
+
+    .footer-bottom {
+      margin-top: 16px;
+      text-align: center;
+      color: rgba(249, 251, 231, 0.48);
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 980px) {
+      .hero-card {
+        width: 88%;
+      }
+
+      .pricing-grid,
+      .footer-cols {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-card,
+      .footer-col,
+      .footer-col.center,
+      .footer-col.right {
+        text-align: left;
+      }
+
+      .about {
+        height: auto;
+        min-height: 100vh;
+      }
+
+      .pricing {
+        height: auto;
+        min-height: 100vh;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .site-nav {
+        padding: 16px 5vw;
+      }
+
+      .nav-links {
+        gap: 14px;
+      }
+
+      .hero-inner {
+        padding-top: 14vh;
+      }
+
+      .hero-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 20px;
+      }
+
+      .identity-col {
+        padding-right: 0;
+      }
+
+      .stats-col {
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        padding-left: 0;
+        padding-top: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" id="siteNav">
+    <a href="#hero" class="brand">
+      <span class="logo-mark" aria-hidden="true"><img src="./public/logo-leaf.png" alt="" width="72" height="72" decoding="async" /></span>
+      <span class="brand-name wordmark">FeedbackOS</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#footer">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="hero" class="hero">
+    <div class="hero-inner">
+      <div class="hero-copy" id="heroCopy">
+        <span class="badge glass">AI-Powered Feedback Intelligence</span>
+        <p class="line-one">While everything feels calm,</p>
+        <h1 class="line-two">Your <span class="emphasis">Feedback</span> gets Organized</h1>
+        <p class="hero-subtitle">AI-powered feedback intelligence for teams that move faster</p>
+      </div>
+
+      <div class="hero-card" id="heroCard">
+        <div class="identity-col">
+          <div class="hero-brand">
+            <span class="logo-mark" aria-hidden="true"><img src="./public/logo-leaf.png" alt="" width="72" height="72" decoding="async" /></span>
+            <span class="hero-brand-name wordmark">FeedbackOS</span>
+          </div>
+          <p class="hero-tagline">AI-powered feedback intelligence</p>
+          <div class="pill-row">
+            <span class="pill">Instant Themes</span>
+            <span class="pill">Pattern Detection</span>
+            <span class="pill">Actionable Insights</span>
+          </div>
+        </div>
+        <div class="stats-col">
+          <div class="stat-item">
+            <span class="stat-value">10x</span>
+            <span class="stat-label">faster than manual review</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">3</span>
+            <span class="stat-label">sources connected at once</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value">&lt; 2 min</span>
+            <span class="stat-label">to first insight</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator">˅</div>
+  </section>
+
+  <section id="about" class="about">
+    <div class="about-inner">
+      <h2 class="about-intro">Finally, feedback that works as hard as your team does.</h2>
+      <p class="about-body">
+        Your users have answers to your biggest product questions — FeedbackOS makes sure you never miss them. It pulls in reviews,
+        support tickets, forms and NPS responses and turns it all into clear themes and sharp product direction. No more scattered
+        inputs or endless back-and-forth about what users actually want. AI surfaces the patterns, highlights what&apos;s growing,
+        and hands your team a narrative that&apos;s ready to act on.
+      </p>
+      <p class="about-body">
+        The result? Faster decisions, confident roadmaps, and a team that always knows what to build next.
+      </p>
+
+      <button class="cta-btn" type="button" id="aboutCta">Try FeedbackOS Now</button>
+      <p class="cta-sub">No signup needed — explore the live product</p>
+    </div>
+  </section>
+
+  <section id="pricing" class="pricing">
+    <div class="pricing-wrap">
+      <h2>Simple, honest pricing</h2>
+
+      <div class="pricing-grid">
+        <article class="pricing-card">
+          <h4>Starter</h4>
+          <div class="price">Free</div>
+          <p>Up to 500 feedback items/mo, 3 sources, basic themes</p>
+          <a href="#" class="btn btn-ghost dashboard-link">Get Started</a>
+        </article>
+
+        <article class="pricing-card popular">
+          <span class="popular-badge">Most Popular</span>
+          <h4>Growth</h4>
+          <div class="price">$29/mo</div>
+          <p>Unlimited items, 10 sources, AI summaries, Slack export</p>
+          <a href="#" class="btn btn-accent dashboard-link">Get Started</a>
+        </article>
+
+        <article class="pricing-card">
+          <h4>Team</h4>
+          <div class="price">$79/mo</div>
+          <p>Everything in Growth + custom integrations, priority support, team seats</p>
+          <a href="#" class="btn btn-ghost dashboard-link">Get Started</a>
+        </article>
+      </div>
+
+      <div class="demo-block">
+        <h3>See it in action</h3>
+        <p>Explore the live dashboard — no account required</p>
+        <button class="cta-btn cta-btn-demo" type="button" id="pricingCta">Try FeedbackOS</button>
+      </div>
+
+      <footer class="footer" id="footer">
+        <div class="footer-cols">
+          <div class="footer-col">
+            <a href="#hero" class="brand">
+              <span class="logo-mark" aria-hidden="true"><img src="./public/logo-leaf.png" alt="" width="72" height="72" decoding="async" /></span>
+              <span class="brand-name wordmark">FeedbackOS</span>
+            </a>
+            <p>AI-powered feedback intelligence</p>
+          </div>
+          <div class="footer-col center">
+            <p>Built by Ameer Muhammed</p>
+            <p>
+              <a href="https://www.linkedin.com/in/ameer-muhammed55/" target="_blank" rel="noopener noreferrer">
+                LinkedIn
+              </a>
+            </p>
+          </div>
+          <div class="footer-col right">
+            <p>For product discussions:</p>
+            <a href="mailto:ameermuhammed837@gmail.com">ameermuhammed837@gmail.com</a>
+          </div>
+        </div>
+        <div class="footer-bottom">© 2026 FeedbackOS. All rights reserved.</div>
+      </footer>
+    </div>
+  </section>
+
+  <script>
+    const DASHBOARD_URL = "<!-- REPLACE: YOUR_DASHBOARD_URL -->";
+
+    const heroCopy = document.getElementById("heroCopy");
+    const heroCard = document.getElementById("heroCard");
+    const siteNav = document.getElementById("siteNav");
+    const pills = document.querySelectorAll(".pill");
+    const dashboardLinks = document.querySelectorAll(".dashboard-link");
+    const aboutCta = document.getElementById("aboutCta");
+    const pricingCta = document.getElementById("pricingCta");
+
+    window.addEventListener("load", () => {
+      heroCopy.classList.add("revealed");
+      pills.forEach((pill, index) => {
+        setTimeout(() => pill.classList.add("revealed"), 100 * (index + 1));
+      });
+    });
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed");
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(heroCard);
+
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 30) {
+        siteNav.classList.add("scrolled");
+      } else {
+        siteNav.classList.remove("scrolled");
+      }
+    });
+
+    const openDashboard = (event) => {
+      event.preventDefault();
+      window.open(DASHBOARD_URL, "_blank");
+    };
+
+    dashboardLinks.forEach((link) => link.addEventListener("click", openDashboard));
+    aboutCta.addEventListener("click", openDashboard);
+    pricingCta.addEventListener("click", openDashboard);
+  </script>
+</body>
+</html>
